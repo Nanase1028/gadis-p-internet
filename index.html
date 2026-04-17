@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GADIS-P（インターネット・ゲーム版）</title>
+<style>
+  :root {
+    --bg: #fafaf7;
+    --surface: #ffffff;
+    --surface-2: #f1efe8;
+    --border: rgba(0,0,0,0.12);
+    --border-strong: rgba(0,0,0,0.25);
+    --text: #1a1a1a;
+    --text-secondary: #5f5e5a;
+    --text-tertiary: #888780;
+    --accent: #185fa5;
+    --accent-bg: #e6f1fb;
+    --success: #0f6e56;
+    --success-bg: #e1f5ee;
+    --warning: #854f0b;
+    --warning-bg: #faeeda;
+    --danger: #a32d2d;
+    --danger-bg: #fcebeb;
+    --radius: 8px;
+    --radius-lg: 12px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    margin: 0;
+    padding: 2rem 1rem;
+  }
+  .container { max-width: 820px; margin: 0 auto; }
+  h1 { font-size: 24px; font-weight: 500; margin: 0 0 8px; }
+  h2 { font-size: 18px; font-weight: 500; margin: 0 0 12px; }
+  p { margin: 0 0 8px; }
+  .intro { font-size: 13px; color: var(--text-tertiary); margin-bottom: 1.5rem; }
+  .card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1rem 1.25rem;
+    margin-bottom: 12px;
+  }
+  .card-muted {
+    background: var(--surface-2);
+    border-radius: var(--radius-lg);
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.5rem;
+  }
+  label.field-label { display: block; font-size: 14px; font-weight: 500; margin-bottom: 8px; }
+  input[type="email"] {
+    width: 100%; padding: 8px 12px; font-size: 14px;
+    border: 0.5px solid var(--border-strong); border-radius: var(--radius);
+    font-family: inherit;
+  }
+  .q-header { display: flex; gap: 12px; margin-bottom: 12px; }
+  .q-num {
+    flex: 0 0 auto; width: 28px; height: 28px; border-radius: 50%;
+    background: var(--surface-2); display: flex; align-items: center; justify-content: center;
+    font-weight: 500; font-size: 13px;
+  }
+  .q-text { margin: 0; font-size: 14px; line-height: 1.7; flex: 1; }
+  .q-opts { display: flex; flex-wrap: wrap; gap: 8px; padding-left: 40px; }
+  .q-opts label {
+    display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px;
+    border: 0.5px solid var(--border); border-radius: var(--radius);
+    font-size: 13px; cursor: pointer; background: var(--surface);
+    transition: background 0.1s;
+  }
+  .q-opts label:hover { background: var(--surface-2); }
+  .q-opts input[type="radio"] { margin: 0; }
+  button {
+    font-family: inherit; font-size: 14px; padding: 10px 18px;
+    border: 0.5px solid var(--border-strong); border-radius: var(--radius);
+    background: var(--surface); cursor: pointer; font-weight: 500;
+    transition: background 0.1s;
+  }
+  button:hover { background: var(--surface-2); }
+  button.primary {
+    background: var(--accent-bg); color: var(--accent);
+    border-color: var(--accent);
+  }
+  .actions { display: flex; gap: 12px; margin-top: 1.5rem; }
+  .error {
+    display: none; margin-top: 1rem; padding: 12px 16px;
+    background: var(--danger-bg); color: var(--danger);
+    border-radius: var(--radius); font-size: 14px;
+  }
+  .result { display: none; margin-top: 2rem; }
+  .tier-banner {
+    border-radius: var(--radius-lg); padding: 1rem 1.25rem; margin-bottom: 1.5rem;
+    border: 0.5px solid;
+  }
+  .tier-banner.low { background: var(--success-bg); color: var(--success); border-color: var(--success); }
+  .tier-banner.moderate { background: var(--warning-bg); color: var(--warning); border-color: var(--warning); }
+  .tier-banner.high { background: var(--danger-bg); color: var(--danger); border-color: var(--danger); }
+  .tier-label { font-size: 13px; margin-bottom: 4px; }
+  .tier-title { font-size: 22px; font-weight: 500; }
+  .scorecards {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px; margin-bottom: 1.5rem;
+  }
+  .scorecard {
+    background: var(--surface-2); border-radius: var(--radius); padding: 1rem;
+  }
+  .scorecard-label { font-size: 12px; color: var(--text-secondary); margin-bottom: 4px; }
+  .scorecard-value { font-size: 22px; font-weight: 500; }
+  .scorecard-denom { font-size: 13px; color: var(--text-tertiary); }
+  .scorecard-status { font-size: 12px; margin-top: 4px; color: var(--text-secondary); }
+  .scorecard-status.met { color: var(--danger); }
+  .advice { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 1rem 1.25rem; margin-bottom: 1rem; }
+  .advice h3 { font-size: 16px; font-weight: 500; margin: 0 0 8px; }
+  .advice p { font-size: 14px; margin: 0 0 12px; }
+  .advice-label { font-size: 13px; font-weight: 500; color: var(--text-secondary); margin-bottom: 6px; }
+  .advice ul { margin: 0; padding-left: 20px; font-size: 14px; }
+  .advice ul li { margin-bottom: 4px; }
+  .footer-note { font-size: 12px; color: var(--text-tertiary); line-height: 1.7; margin: 1rem 0 0; }
+  .conditional { display: none; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Gaming Disorder Scale for Parents (GADIS-P)</h1>
+  <p style="font-size: 14px; color: var(--text-secondary); margin-bottom: 8px;">インターネット・ゲーム版（保護者評価用）</p>
+  <p class="intro">お子さんの、スマホ・タブレット・パソコン・ゲーム機を使って行うインターネットやゲームの使用について質問します。この1年の間に、次のようなことはどのくらいあてはまりますか。</p>
+
+  <div class="card-muted">
+    <label class="field-label" for="email">メールアドレス <span style="color: var(--danger);">*</span></label>
+    <input type="email" id="email" placeholder="example@email.com">
+    <p style="font-size: 12px; color: var(--text-tertiary); margin: 8px 0 0;">ご回答内容と併せて記録されます。</p>
+  </div>
+
+  <div id="questions"></div>
+
+  <div class="actions">
+    <button id="submit-btn" class="primary" style="flex: 1;">回答を送信してスコアを表示</button>
+    <button id="reset-btn">リセット</button>
+  </div>
+
+  <div id="error-msg" class="error"></div>
+  <div id="result" class="result"></div>
+</div>
+
+<script>
+const items = [
+  { id: 1, text: '私の子どもは、子ども自身が予定していたり、親と約束していたよりも頻繁に、長い時間インターネットやゲームをすることがよくあった。', type: 'likert' },
+  { id: 2, text: '私の子どもは、親にインターネットやゲームをやめるように言われたり、自分でもインターネットやゲームをやめた方がいいと理解していてもインターネットやゲームをやめられないことがよくあった。', type: 'likert' },
+  { id: 3, text: '私の子どもは、インターネットやゲームの方が好きだから、インターネットやゲームの世界以外のこと（実際に友達や恋人に会う、クラブ活動や習い事などに参加する、本を読む、音楽を作るなど）に関心を持たなかったことがよくあった。', type: 'likert' },
+  { id: 4, text: '私の子どもは、インターネットやゲームを優先して、日々やらなければならないこと（買い物、そうじ、後片付け、学校の宿題や仕事など）をやらなかった。', type: 'likert' },
+  { id: 5, text: '私の子どもは、まわりの人（親、きょうだい、友人、恋人、先生など）との間でストレスを感じたとしてもインターネットやゲームを続けることがよくあった。', type: 'likert' },
+  { id: 6, text: '私の子どもは、学校や仕事に悪い影響があっても、インターネットやゲームを続けていた（遅刻、欠席、宿題をしない、成績が下がるなど）。', type: 'likert' },
+  { id: 7, text: '私の子どもは、インターネットやゲームをしていたせいで、身だしなみや、清潔にすること、健康（睡眠、栄養、運動など）を大切にしなかった。', type: 'likert' },
+  { id: 8, text: '私の子どもは、インターネットやゲームをしていたせいで大切な人（友達、家族、恋人など）との関係をなくしかけた、もしくはすでになくしてしまった。', type: 'likert' },
+  { id: 9, text: '私の子どもは、インターネットやゲームをしていたせいで学校や仕事で不利になったことがある（成績が下がった、次の学年に進めない、卒業できない、大学に入れない、良い推薦がもらえない、注意される、クビになるなど）。', type: 'likert' },
+  { id: 10, text: 'この1年の間に、インターネットやゲームをしていたせいで、これまでに質問したような問題やトラブルは、どのくらい続きましたか。', type: 'freq' },
+  { id: 11, text: '10番目の質問で「数日〜1か月」または「1か月〜数か月」と回答した方にお聞きします。これまで質問したような困難を経験したのは、一度だけですか、それとも何度もありましたか。', type: 'binary', conditional: true },
+  { id: 12, text: '10番目の質問で「数日〜1か月」または「1か月〜数か月」と回答した方にお聞きします。これまでに質問したような問題やトラブルが一番長く続いたのはどのくらいですか。', type: 'freq', conditional: true },
+  { id: 13, text: 'あなたのお子さんは、これまでに質問した問題やトラブルを少なくとも1年以上経験しましたか。', type: 'yesno' }
+];
+
+const optionSets = {
+  likert: [
+    { label: '全くそう思わない', value: 0 },
+    { label: 'そう思わない', value: 1 },
+    { label: 'どちらでもない', value: 2 },
+    { label: 'そう思う', value: 3 },
+    { label: 'とてもそう思う', value: 4 }
+  ],
+  freq: [
+    { label: '全くない', value: 0 },
+    { label: '1日程度', value: 1 },
+    { label: '数日〜1か月', value: 2 },
+    { label: '1か月〜数か月', value: 3 },
+    { label: 'ほぼ毎日', value: 4 }
+  ],
+  binary: [
+    { label: '一度だけあった', value: 1 },
+    { label: '何度もあった', value: 2 }
+  ],
+  yesno: [
+    { label: 'はい', value: 1 },
+    { label: 'いいえ', value: 0 }
+  ]
+};
+
+const container = document.getElementById('questions');
+items.forEach(item => {
+  const wrap = document.createElement('div');
+  wrap.id = `q-wrap-${item.id}`;
+  wrap.className = 'card' + (item.conditional ? ' conditional' : '');
+
+  const header = document.createElement('div');
+  header.className = 'q-header';
+  header.innerHTML = `<div class="q-num">${item.id}</div><p class="q-text">${item.text}</p>`;
+  wrap.appendChild(header);
+
+  const opts = document.createElement('div');
+  opts.className = 'q-opts';
+  optionSets[item.type].forEach(opt => {
+    const label = document.createElement('label');
+    label.innerHTML = `<input type="radio" name="q${item.id}" value="${opt.value}"><span>${opt.label}</span>`;
+    opts.appendChild(label);
+  });
+  wrap.appendChild(opts);
+  container.appendChild(wrap);
+});
+
+function updateConditionals() {
+  const q10 = document.querySelector('input[name="q10"]:checked');
+  const show = q10 && (q10.value === '2' || q10.value === '3');
+  document.getElementById('q-wrap-11').style.display = show ? 'block' : 'none';
+  document.getElementById('q-wrap-12').style.display = show ? 'block' : 'none';
+}
+document.querySelectorAll('input[name="q10"]').forEach(r => r.addEventListener('change', updateConditionals));
+
+document.getElementById('reset-btn').addEventListener('click', () => {
+  document.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+  document.getElementById('email').value = '';
+  document.getElementById('result').style.display = 'none';
+  document.getElementById('error-msg').style.display = 'none';
+  updateConditionals();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+
+document.getElementById('submit-btn').addEventListener('click', () => {
+  const errBox = document.getElementById('error-msg');
+  errBox.style.display = 'none';
+  const email = document.getElementById('email').value.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    errBox.textContent = '有効なメールアドレスを入力してください。';
+    errBox.style.display = 'block';
+    return;
+  }
+  const answers = {};
+  const missing = [];
+  for (let i = 1; i <= 13; i++) {
+    if (i === 11 || i === 12) {
+      const q10v = document.querySelector('input[name="q10"]:checked');
+      if (!q10v || (q10v.value !== '2' && q10v.value !== '3')) continue;
+    }
+    const r = document.querySelector(`input[name="q${i}"]:checked`);
+    if (!r) { missing.push(i); } else { answers[i] = parseInt(r.value); }
+  }
+  if (missing.length) {
+    errBox.textContent = `未回答の項目があります: 項目 ${missing.join(', ')}`;
+    errBox.style.display = 'block';
+    return;
+  }
+
+  const cognitive = answers[1] + answers[2] + answers[4] + answers[5];
+  const negative = answers[3] + answers[6] + answers[7] + answers[8] + answers[9];
+  const total = cognitive + negative;
+  const duration = answers[10];
+  const crit1 = cognitive >= 10, crit2 = negative >= 6, crit3 = duration >= 2;
+  const allMet = crit1 && crit2 && crit3;
+  const numMet = (crit1?1:0) + (crit2?1:0) + (crit3?1:0);
+
+  let tier, tierLabel, advice;
+  if (allMet) {
+    tier = 'high';
+    tierLabel = '高得点（ゲーム障害の疑いあり）';
+    advice = {
+      headline: '依存度が高い状態です。',
+      body: 'カットオフ値を上回っており、本人の意思だけではなかなかコントロールが難しい状態と考えられます。家族だけで抱え込まず、専門医療機関や、ご家族のための相談窓口への相談を強くおすすめします。使用時間のルールを一方的に課すよりも、本人と安心して話せる関係性を保ちつつ、第三者の支援を取り入れていくことが重要です。',
+      actions: [
+        '専門医療機関（精神科・心療内科、依存症外来）への受診相談',
+        '自治体の精神保健福祉センターや依存症相談窓口への連絡',
+        'ご家族向けの家族会・相談会への参加',
+        '睡眠・食事・学校/仕事など、生活の基本的な土台を優先して守る'
+      ]
+    };
+  } else if (numMet >= 1 || cognitive >= 7 || negative >= 4 || duration >= 1) {
+    tier = 'moderate';
+    tierLabel = '中程度（やや点数が高い）';
+    advice = {
+      headline: 'やや点数が高く、気になるサインが出始めています。',
+      body: 'すぐに危機的な状態というわけではありませんが、問題が大きくなる前に振り返る機会を持つことが大切な段階です。本人が落ち着いているときに、責めたり説教したりする形ではなく、関心を持って聞く声かけをしてみてください。定期的に親子で生活リズムを一緒に振り返る機会を持つと、変化に早めに気づけます。',
+      actions: [
+        '落ち着いているタイミングでの対話を意識する（使用中/直後は避ける）',
+        '睡眠時間・学校や仕事への影響・食事の状況を定期的に確認する',
+        '家族でのルール（時間帯・場所・課金など）を本人と一緒に見直す',
+        '気になる変化が続く場合は、早めに専門相談窓口への相談を検討する'
+      ]
+    };
+  } else {
+    tier = 'low';
+    tierLabel = '低得点（現時点ではコントロールできている状態）';
+    advice = {
+      headline: '現在はコントロールできている状態と考えられます。',
+      body: 'カットオフ値を下回っており、現時点ではお子さんがインターネットやゲームとの付き合い方をおおむねコントロールできている状態です。今の良い状態を維持できるよう、引き続き生活リズムを大切にし、使用のルールや約束事を家族で共有しておきましょう。大きな環境変化があったときは、使用状況が変わりやすいので、そのタイミングで改めて振り返りをしてみてください。',
+      actions: [
+        '現在の生活リズムと使用ルールを引き続き維持する',
+        '良い状態のうちに、家族で使用に関するルールを言語化しておく',
+        '環境が変化したときには改めて使用状況を確認する',
+        '気になる変化があれば、早い段階で声かけをする'
+      ]
+    };
+  }
+
+  const resultEl = document.getElementById('result');
+  resultEl.innerHTML = `
+    <div class="tier-banner ${tier}">
+      <div class="tier-label">判定結果</div>
+      <div class="tier-title">${tierLabel}</div>
+    </div>
+    <div class="scorecards">
+      <div class="scorecard">
+        <div class="scorecard-label">認知・行動の障害<br>（項目1,2,4,5）</div>
+        <div class="scorecard-value">${cognitive} <span class="scorecard-denom">/ 16</span></div>
+        <div class="scorecard-status ${crit1?'met':''}">基準: 10点以上 ${crit1?'✓ 該当':'− 非該当'}</div>
+      </div>
+      <div class="scorecard">
+        <div class="scorecard-label">ネガティブな結果<br>（項目3,6,7,8,9）</div>
+        <div class="scorecard-value">${negative} <span class="scorecard-denom">/ 20</span></div>
+        <div class="scorecard-status ${crit2?'met':''}">基準: 6点以上 ${crit2?'✓ 該当':'− 非該当'}</div>
+      </div>
+      <div class="scorecard">
+        <div class="scorecard-label">問題継続期間<br>（項目10）</div>
+        <div class="scorecard-value">${duration} <span class="scorecard-denom">/ 4</span></div>
+        <div class="scorecard-status ${crit3?'met':''}">基準: 2点以上 ${crit3?'✓ 該当':'− 非該当'}</div>
+      </div>
+      <div class="scorecard">
+        <div class="scorecard-label">項目1〜9 合計</div>
+        <div class="scorecard-value">${total} <span class="scorecard-denom">/ 36</span></div>
+        <div class="scorecard-status">メール: ${email}</div>
+      </div>
+    </div>
+    <div class="advice">
+      <h3>${advice.headline}</h3>
+      <p>${advice.body}</p>
+      <div class="advice-label">具体的にできること</div>
+      <ul>${advice.actions.map(a => `<li>${a}</li>`).join('')}</ul>
+    </div>
+    <p class="footer-note">本ツールはスクリーニング目的であり、医学的診断ではありません。気になる点がある場合は、精神科・心療内科などの専門医療機関にご相談ください。原典: Paschke K, Austermann MI, Thomasius R. Assessing ICD-11 gaming disorder in adolescent gamers by parental ratings: Development and validation of the Gaming Disorder Scale for Parents (GADIS-P). Journal of Behavioral Addictions. 2021;10(1):159-168.</p>
+  `;
+  resultEl.style.display = 'block';
+  resultEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  // ▼ 回答データを外部に送信する場合はここにコードを追加（例: Formspree, Google Apps Script, 独自サーバーなど）
+  // const payload = { email, answers, scores: { cognitive, negative, duration, total }, tier };
+  // fetch('https://your-endpoint.example.com/submit', { method: 'POST', body: JSON.stringify(payload) });
+});
+</script>
+</body>
+</html>
